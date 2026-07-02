@@ -1,0 +1,92 @@
+/* ================================================================
+   PATCH 2: the Dome — CSS Overrides
+   Paste this entire block inside a <style> tag in <head>
+   Verified against Grafana 13.1 DOM (2026-07-02)
+   Note: classes like css-* are Emotion-generated — re-verify after Grafana upgrades
+   ================================================================ */
+
+/* Fonts & background */
+body, html {
+  font-family: 'IBM Plex Sans', Inter, Helvetica, Arial, sans-serif !important;
+  background-color: #0a0c11 !important;
+}
+code, pre, kbd, samp,
+.ace_editor, [class*="monospace"], [class*="CodeEditor"] {
+  font-family: 'IBM Plex Mono', 'Roboto Mono', monospace !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0a0c11; }
+::-webkit-scrollbar-thumb {
+  background: #242a3a;
+  border-radius: 4px;
+  border: 2px solid #0a0c11;
+}
+::-webkit-scrollbar-thumb:hover { background: #31384c; }
+
+/* Sidebar */
+[data-testid="data-testid navigation mega-menu"] {
+  background-color: #0c0e15 !important;
+  border-right: 1px solid #191d29 !important;
+}
+
+/* Header */
+header {
+  background-color: #0c0e15 !important;
+  border-bottom: 1px solid #191d29 !important;
+}
+
+/* Active nav item indicator — gradient blue-to-teal */
+.css-dcjjik::before {
+  background-image: linear-gradient(0.01deg, #4a5be0 0.01%, #6fd5c0 99.99%) !important;
+}
+.css-dcjjik {
+  background-color: rgba(74, 91, 224, 0.15) !important;
+}
+
+/* Hide Grafana upgrade/news button */
+.css-viikv4-button { display: none !important; }
+
+/* Dropdowns */
+.dropdown-menu, .dropdown-menu--menu {
+  background: #0c0e15 !important;
+  border-color: #191d29 !important;
+  box-shadow: 0 8px 24px #000a !important;
+}
+
+/* Tooltips */
+.grafana-tooltip, .graph-tooltip {
+  background-color: #0c0e15 !important;
+  border: 1px solid #191d29 !important;
+}
+
+/* Modals */
+.modal-header { background: #0a0c11 !important; border-bottom-color: #191d29 !important; }
+.modal-footer { background-color: #0c0e15 !important; border-top-color: #191d29 !important; }
+
+/* Info / alert boxes */
+.grafana-info-box { background-color: #101219 !important; border-left-color: #4a5be0 !important; }
+.alert, .ace_doc-tooltip, .add-data-source-item {
+  background-color: #101219 !important;
+  background: #101219 !important;
+}
+
+/* Form controls */
+.gf-form-switch { background: #0a0c11 !important; border-color: #191d29 !important; }
+.gf-form-checkbox { background: #0a0c11 !important; border-color: #191d29 !important; }
+input:checked + .gf-form-switch__slider { background: #4a5be0 !important; }
+
+/* Misc */
+.ace_autocomplete { background-color: #0c0e15 !important; border-color: #191d29 !important; }
+.graph-annotation__header, .alert-handle { background: #101219 !important; }
+.table-panel-header-bg { background: #0c0e15 !important; border-color: #0a0c11 !important; }
+.drop-content { background: #0c0e15 !important; border-color: #191d29 !important; }
+.preloader { background-color: #0a0c11; }
+
+/* Login page: hide bottom links bar (Documentation, Support, Community, etc.) */
+footer { display: none !important; }
+
+/* Header: hide ? help button and the orphan separator line next to it */
+button[aria-label="Help"] { display: none !important; }
+button[aria-label="Help"] + * { display: none !important; }

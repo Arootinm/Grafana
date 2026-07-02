@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="[[.User.Language]]">
+  <head>
+    [[ if and .CSPEnabled .IsDevelopmentEnv ]]
+    <!-- Cypress overwrites CSP headers in HTTP requests, so this is required for e2e tests-->
+    <meta  http-equiv="Content-Security-Policy" content="[[.CSPContent]]"/>
+    [[ end ]]
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#000" />
+
+    <title>the Dome &mdash; Risk Intelligence</title>
+
+    <base href="[[.AppSubUrl]]/" />
+
+    <link rel="icon" type="image/png" href="[[.FavIcon]]" />
+    <link rel="apple-touch-icon" sizes="180x180" href="[[.AppleTouchIcon]]" />
+    <link rel="mask-icon" href="[[.Assets.ContentDeliveryURL]]public/img/grafana_mask_icon.svg" color="#F05A28" />
+
+    [[range $asset := .Assets.CSSFiles]]
+      <link rel="stylesheet" href="[[$asset.FilePath]]" />
+    [[end]]
+
+    <!-- If theme is "system", we inject the stylesheets with javascript further down the page -->
+    [[ if eq .ThemeType "light" ]]
+    <link rel="stylesheet" href="[[.Assets.Light]]" />
+    [[ else if eq .ThemeType "dark" ]]
+    <link rel="stylesheet" href="[[.Assets.Dark]]" />
+    [[ end ]]
+
+    <script nonce="[[.Nonce]]">
+      performance.mark('frontend_boot_css_time_seconds');
+    </script>
+
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="msapplication-TileColor" content="#2b5797" />
+    <meta name="msapplication-config" content="public/img/browserconfig.xml" />
+
+    <!-- the Dome brand overrides -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      /* the Dome brand CSS overrides
+         Selectors verified against live Grafana 13.1 DOM (2026-07-02).
+         Hashed classes (css-*) are Emotion-generated; re-verify after upgrade. */
+
+      body, html {
+        font-family: 'IBM Plex Sans', Inter, Helvetica, Arial, sans-serif !important;
+        background-color: #0a0c11 !important;
+      }
+      code, pre, kbd, samp,
+      .ace_editor, [class*="monospace"], [class*="CodeEditor"] {
+        font-family: 'IBM Plex Mono', 'Roboto Mono', monospace !important;
+      }
+
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: #0a0c11; }
+      ::-webkit-scrollbar-thumb {
+        background: #242a3a;
+        border-radius: 4px;
+        border: 2px solid #0a0c11;
+      }
+      ::-webkit-scrollbar-thumb:hover { background: #31384c; }
+
+      [data-testid="data-testid navigation mega-menu"] {
+        background-color: #0c0e15 !important;
+        border-right: 1px solid #191d29 !important;
+      }
+
+      header {
+        background-color: #0c0e15 !important;
+        border-bottom: 1px solid #191d29 !important;
+      }
+
+      .css-dcjjik::before {
+        background-image: linear-gradient(
+          0.01deg,
+          #4a5be0 0.01%,
+          #6fd5c0 99.99%
+        ) !important;
+      }
+      .css-dcjjik {
+        background-color: rgba(74, 91, 224, 0.15) !important;
+      }
+
+      .css-viikv4-button {
+        display: none !important;
+      }
+
+      .dropdown-menu, .dropdown-menu--menu {
+        background: #0c0e15 !important;
+        border-color: #191d29 !important;
+        box-shadow: 0 8px 24px #000a !important;
+      }
+
+      .grafana-tooltip, .graph-tooltip {
+        background-color: #0c0e15 !important;
+        border: 1px solid #191d29 !important;
+      }
+
+      .modal-header {
+        background: #0a0c11 !important;
+        border-bottom-color: #191d29 !important;
+      }
+      .modal-footer {
+        background-color: #0c0e15 !important;
+        border-top-color: #191d29 !important;
+      }
+
+      .grafana-info-box {
+        background-color: #101219 !important;
+        border-left-color: #4a5be0 !important;
+      }
+      .alert, .ace_doc-tooltip, .add-data-source-item {
+        background-color: #101219 !important;
+        background: #101219 !important;
+      }
+
+      .gf-form-switch { background: #0a0c11 !important; border-color: #191d29 !important; }
+      .gf-form-checkbox { background: #0a0c11 !important; border-color: #191d29 !important; }
+      input:checked + .gf-form-switch__slider { background: #4a5be0 !important; }
+
+      .ace_autocomplete { background-color: #0c0e15 !important; border-color: #191d29 !important; }
+
+      .graph-annotation__header, .alert-handle { background: #101219 !important; }
+      .table-panel-header-bg { background: #0c0e15 !important; border-color: #0a0c11 !important; }
+      .drop-content { background: #0c0e15 !important; border-color: #191d29 !important; }
+
+      .preloader { background-color: #0a0c11; }
+
+      /* Login page: hide bottom links bar (Documentation, Support, Community, etc.) */
+      footer { display: none !important; }
+
+      /* Hide ? help button and the separator immediately after it (removes the orphan | line) */
+      button[aria-label="Help"] { display: none !important; }
+      button[aria-label="Help"] + * { display: none !important; }
+    </style>
+    <!-- end the Dome brand overrides -->
+  </head>
+
+  <body class="theme-[[ .ThemeType ]] [[.AppNameBodyClass]]">
+    <style>
+      .preloader {
+        height: 100%;
+        flex-direction: column;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 32px;
+      }
+
+      .preloader__enter {
+        opacity: 0;
+        animation-name: preloader-fade-in;
+        animation-iteration-count: 1;
+        animation-duration: 0.9s;
+        animation-delay: 0.5s;
+        animation-fill-mode: forwards;
+      }
+
+      .preloader__bounce {
+        text-align: center;
+        animation-name: preloader-bounce;
+        animation-duration: 0.9s;
+        animation-iteration-count: infinite;
+      }
+
+      .preloader__logo {
+        display: inline-block;
+        animation-name: preloader-squash;
+        animation-duration: 0.9s;
+        animation-iteration-count: infinite;
+        width: 60px;
+        height: 60px;
+        background-repeat: no-repeat;
+        background-size: contain;
+        background-image: url('[[.LoadingLogo]]');
+      }
+
+      .preloader__text {
+        margin-top: 16px;
+        font-weight: 500;
+        font-size: 14px;
+        font-family: Sans-serif;
+        opacity: 0;
+        animation-name: preloader-fade-in;
+        animation-duration: 0.9s;
+        animation-delay: 0.5s;
+        animation-fill-mode: forwards;
+      }
+
+      .theme-light .preloader__text { color: #52545c; }
+      .theme-dark .preloader__text { color: #d8d9da; }
+
+      @keyframes preloader-fade-in {
+        0% { opacity: 0; animation-timing-function: cubic-bezier(0, 0, 0.5, 1); }
+        100% { opacity: 1; }
+      }
+
+      @keyframes preloader-bounce {
+        from, to { transform: translateY(0px); animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+        50% { transform: translateY(-50px); animation-timing-function: cubic-bezier(0.9, 0, 0.7, 1); }
+      }
+
+      @keyframes preloader-squash {
+        0% { transform: scaleX(1.3) scaleY(0.8); animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+        15% { transform: scaleX(0.75) scaleY(1.25); animation-timing-function: cubic-bezier(0, 0, 0.7, 0.75); }
+        55% { transform: scaleX(1.05) scaleY(0.95); animation-timing-function: cubic-bezier(0.9, 0, 1, 1); }
+        95% { transform: scaleX(0.75) scaleY(1.25); animation-timing-function: cubic-bezier(0, 0, 0, 1); }
+        100% { transform: scaleX(1.3) scaleY(0.8); animation-timing-function: cubic-bezier(0, 0, 0.7, 1); }
+      }
+
+      .preloader__text--fail { display: none; }
+
+      .preloader--done .preloader__bounce,
+      .preloader--done .preloader__logo { animation-name: none; display: none; }
+
+      .preloader--done .preloader__logo,
+      .preloader--done .preloader__text {
+        display: none;
+        color: #ff5705 !important;
+        font-size: 15px;
+      }
+
+      .theme-light .preloader--done .preloader__text { color: #52545c !important; }
+
+      .preloader--done .preloader__text--fail { display: block; }
+      .preloader--done .preloader__text--fail a { color: white; }
+      .theme-light .preloader--done .preloader__text--fail a { color: rgb(31, 98, 224); }
+
+      .preloader--done code {
+        white-space: nowrap;
+        padding: 2px 5px;
+        margin: 0px 2px;
+        font-size: 0.8rem;
+        background-color: rgb(24, 27, 31);
+        color: rgb(204, 204, 220);
+        border: 1px solid rgba(204, 204, 220, 0.2);
+        border-radius: 4px;
+      }
+
+      .preloader__error-list li { margin-bottom: 8px; }
+
+      [ng\:cloak], [ng-cloak], .ng-cloak { display: none !important; }
+    </style>
+
+    <div class="preloader">
+      <div class="preloader__enter">
+        <div class="preloader__bounce">
+          <div class="preloader__logo" aria-live="polite" role="status" aria-label="Loading the Dome"></div>
+        </div>
+      </div>
+      <div class="preloader__text preloader__text--fail">
+        <main>
+          <h1>If you're seeing this, the Dome has failed to load its application files</h1>
+          <ol class="preloader__error-list">
+            <li>This could be caused by your reverse proxy settings.</li>
+            <li>If you host grafana under a subpath make sure your <code>grafana.ini</code> <code>root_url</code> setting
+              includes subpath. If not using a reverse proxy make sure to set <code>serve_from_sub_path</code> to true.</li>
+            <li>If you have a local dev build make sure you build frontend using: <code>yarn start</code>, or
+              <code>yarn build</code>.</li>
+            <li>Sometimes restarting <code>grafana-server</code> can help.</li>
+            <li>Check if you are using a non-supported browser. For more information, refer to the list of
+              <a href="https://grafana.com/docs/grafana/latest/installation/requirements/#supported-web-browsers">
+                supported browsers </a
+              >.</li>
+          </ol>
+        </main>
+      </div>
+      <script nonce="[[.Nonce]]">
+        function checkBrowserCompatibility() {
+          var isIE = navigator.userAgent.indexOf('MSIE') > -1;
+          var isEdge = navigator.userAgent.indexOf('Edge/') > -1 || navigator.userAgent.indexOf('Edg/') > -1;
+          var isFirefox = navigator.userAgent.toLowerCase().indexOf('firefox') > -1;
+          var isChrome = /Chrome/.test(navigator.userAgent) && /Google Inc/.test(navigator.vendor);
+          var isEdgeVersion = /Edge\/([0-9.]+)/.exec(navigator.userAgent);
+          if (isIE && parseFloat(/Trident\/([0-9.]+)/.exec(navigator.userAgent)[1]) <= 7) { return false; }
+          else if (isEdge && ((isEdgeVersion && parseFloat(isEdgeVersion[1]) <= 16) || parseFloat(/Edg\/([0-9.]+)/.exec(navigator.userAgent)[1]) <= 16)) { return false; }
+          else if (isFirefox && parseFloat(/Firefox\/([0-9.]+)/.exec(navigator.userAgent)[1]) <= 64) { return false; }
+          else if (isChrome && parseFloat(/Chrome\/([0-9.]+)/.exec(navigator.userAgent)[1]) <= 54) { return false; }
+          return true;
+        }
+        if (!checkBrowserCompatibility()) { alert('Your browser is not fully supported, please try newer version.'); }
+      </script>
+    </div>
+
+    <div id="reactRoot"></div>
+
+    <script nonce="[[.Nonce]]">
+      window.grafanaBootData = {
+        user: [[.User]],
+        settings: [[.Settings]],
+        navTree: [[.NavTree]],
+        assets: [[.Assets]]
+      };
+
+      [[if .RenderBindingSupported]]
+      window.__grafanaRenderBindingSupported = true;
+      [[end]]
+
+      window.__grafana_boot_data_promise = Promise.resolve();
+
+      if (window.grafanaBootData.user.theme === "system") {
+        document.body.classList.remove("theme-system");
+        var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+        var cssLink = document.createElement("link");
+        cssLink.rel = 'stylesheet';
+        if (darkQuery.matches) {
+          document.body.classList.add("theme-dark");
+          cssLink.href = window.grafanaBootData.assets.dark;
+          window.grafanaBootData.user.lightTheme = false;
+        } else {
+          document.body.classList.add("theme-light");
+          cssLink.href = window.grafanaBootData.assets.light;
+          window.grafanaBootData.user.lightTheme = true;
+        }
+        document.head.appendChild(cssLink);
+      }
+
+      window.__grafana_load_failed = function() {
+        var preloader = document.getElementsByClassName("preloader");
+        if (preloader.length) { preloader[0].className = "preloader preloader--done"; }
+      }
+
+      window.onload = function() {
+        if (window.__grafana_app_bundle_loaded) { return; }
+        window.__grafana_load_failed();
+      };
+
+      [[if .Assets.ContentDeliveryURL]]
+        window.public_cdn_path = '[[.Assets.ContentDeliveryURL]]public/build/';
+      [[end]]
+      [[if .Nonce]]
+        window.nonce = '[[.Nonce]]';
+      [[end]]
+    </script>
+
+    [[if .GoogleTagManagerId]]
+    <!-- Google Tag Manager -->
+    <script nonce="[[.Nonce]]">
+      dataLayer = [{ IsSignedIn: '[[.User.IsSignedIn]]', Email: '[[.User.Email]]', Name: '[[.User.Name]]', UserId: '[[.User.Id]]', OrgId: '[[.User.OrgId]]', OrgName: '[[.User.OrgName]]' }];
+    </script>
+    <noscript><iframe src="//www.googletagmanager.com/ns.html?id=[[.GoogleTagManagerId]]" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <script nonce="[[.Nonce]]">
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='//www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','[[.GoogleTagManagerId]]');
+    </script>
+    <!-- End Google Tag Manager -->
+    [[end]]
+
+    [[if .Settings.FeatureToggles.assetSriChecks ]]
+      [[range $asset := .Assets.JSFiles]]
+        <script nonce="[[$.Nonce]]" src="[[$asset.FilePath]]" integrity="[[$asset.Integrity]]" crossorigin="anonymous" type="text/javascript" defer></script>
+      [[end]]
+    [[else]]
+      [[range $asset := .Assets.JSFiles]]
+        <script nonce="[[$.Nonce]]" src="[[$asset.FilePath]]" type="text/javascript" defer></script>
+      [[end]]
+    [[end]]
+
+    <script nonce="[[.Nonce]]">
+      performance.mark('frontend_boot_js_done_time_seconds');
+    </script>
+
+    <!-- the Dome sidebar brand injection -->
+    <script nonce="[[.Nonce]]">
+    (function(){
+      var FOOTER_ID='dome-risk-footer', KFID='dome-pulse-kf';
+
+      function startRadar(cv){
+        var ctx=cv.getContext('2d');
+        var W=cv.width, H=cv.height, cx=W/2, cy=H-4;
+        var rings=[{r:42,c:'#4a5be0'},{r:30,c:'#8aa6ee'},{r:18,c:'#6fd5c0'}];
+        var blips=[{ang:3.75,rad:33},{ang:4.95,rad:20},{ang:5.55,rad:36}];
+        var t0=performance.now(), raf;
+        function frame(now){
+          var t=(now-t0)/1000;
+          ctx.clearRect(0,0,W,H);
+          ctx.lineCap='round';
+          rings.forEach(function(rg){
+            ctx.beginPath(); ctx.arc(cx,cy,rg.r,Math.PI,2*Math.PI);
+            ctx.strokeStyle=rg.c; ctx.lineWidth=3.2; ctx.globalAlpha=1; ctx.stroke();
+          });
+          var p=0.5-0.5*Math.cos(t*1.3);
+          var ang=Math.PI+p*Math.PI;
+          var dir=Math.sin(t*1.3)>=0?1:-1;
+          for(var i=0;i<9;i++){
+            var a=ang-dir*(i*0.055);
+            ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a)*42,cy+Math.sin(a)*42);
+            ctx.strokeStyle='#2fd39a'; ctx.globalAlpha=0.11*(1-i/9); ctx.lineWidth=2.4; ctx.stroke();
+          }
+          ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(ang)*42,cy+Math.sin(ang)*42);
+          ctx.strokeStyle='#4fe6b4'; ctx.globalAlpha=0.95; ctx.lineWidth=1.4; ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx,cy,1.7,0,7); ctx.fillStyle='#8fe8cf'; ctx.globalAlpha=1; ctx.fill();
+          blips.forEach(function(b){
+            var ping=Math.max(0,1-Math.abs(ang-b.ang)/0.45);
+            var x=cx+Math.cos(b.ang)*b.rad, y=cy+Math.sin(b.ang)*b.rad;
+            ctx.beginPath(); ctx.arc(x,y,1.4+ping*1.8,0,7);
+            ctx.fillStyle='#4fe6b4'; ctx.globalAlpha=0.22+ping*0.78; ctx.fill();
+          });
+          ctx.globalAlpha=1;
+          raf=requestAnimationFrame(frame);
+        }
+        raf=requestAnimationFrame(frame);
+        cv._stopRadar=function(){cancelAnimationFrame(raf);};
+      }
+
+      function patchLogoImg(img){
+        /* Replace any grafana_icon img with an animated canvas.
+           This covers both: sidebar-open logo AND header collapsed-state logo. */
+        if(img.parentElement.querySelector('canvas[data-dome]')) return;
+        var isLogin=window.location.pathname==='/login';
+        var dispW=isLogin?96:32, dispH=isLogin?57:19;
+        var cv=document.createElement('canvas');
+        cv.width=88; cv.height=52;
+        cv.style.cssText='width:'+dispW+'px;height:'+dispH+'px;flex-shrink:0;display:block';
+        cv.setAttribute('data-dome','radar');
+        img.parentElement.insertBefore(cv,img);
+        img.style.display='none';
+        startRadar(cv);
+      }
+
+      function applyBranding(){
+        /* 1. Patch ALL grafana_icon imgs anywhere on the page */
+        var imgs=document.querySelectorAll('img[src*="grafana_icon"]');
+        for(var i=0;i<imgs.length;i++) patchLogoImg(imgs[i]);
+
+        /* 2. Login page: inject "Powered by Yourfintech" at bottom center */
+        if(window.location.pathname==='/login' && !document.getElementById('dome-yft-footer')){
+          var yftEl=document.createElement('div');
+          yftEl.id='dome-yft-footer';
+          yftEl.style.cssText='position:fixed;bottom:24px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:8px;pointer-events:auto;z-index:200';
+          yftEl.innerHTML=
+            '<span style="font:400 11px \'IBM Plex Sans\',sans-serif;color:rgba(255,255,255,0.4);letter-spacing:.5px">Powered by</span>'
+            +'<a href="https://yourfintech.com/" target="_blank" rel="noopener" style="display:flex;align-items:center;opacity:0.7;transition:opacity .2s" onmouseover="this.style.opacity=\'1\'" onmouseout="this.style.opacity=\'0.7\'"><img src="https://yourfintech.com/landing/img/logo.svg" alt="Yourfintech" style="height:20px;width:auto" /></a>';
+          document.body.appendChild(yftEl);
+        }
+
+        var sidebar=document.querySelector('[data-testid="data-testid navigation mega-menu"]');
+        if(!sidebar) return;
+
+        /* 3. Brand text: Space Grotesk two-tone (sidebar only)
+           Find the span by position: it's the next sibling of the canvas's parent div,
+           regardless of whether the logo wrapper is an <a> or a <div> */
+        var cv2=sidebar.querySelector('canvas[data-dome]');
+        var brandSpan=cv2 && cv2.parentElement && cv2.parentElement.nextElementSibling;
+        if(brandSpan && brandSpan.tagName==='SPAN' && !brandSpan.querySelector('[data-dome-text]')){
+          brandSpan.innerHTML='<span data-dome-text="1" style="font:400 17px \'Space Grotesk\',sans-serif;color:#8f97a9">the </span><span style="font:700 17px \'Space Grotesk\',sans-serif;color:#eef1f6">Dome</span>';
+          brandSpan.style.cssText='display:flex;align-items:baseline;gap:1px;letter-spacing:-.3px';
+        }
+
+        /* 4. Hide "Latest from the blog" in profile dropdown (no stable testid — match by text) */
+        document.querySelectorAll('button,a').forEach(function(el){
+          if(el.textContent.trim()==='Latest from the blog') el.style.display='none';
+        });
+
+        /* 4. RISK - INTELLIGENCE footer */
+        if(!document.getElementById(FOOTER_ID)){
+          if(!document.getElementById(KFID)){
+            var kf=document.createElement('style');
+            kf.id=KFID;
+            kf.textContent='@keyframes dome-pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.8);opacity:0}}';
+            document.head.appendChild(kf);
+          }
+          var footer=document.createElement('div');
+          footer.id=FOOTER_ID;
+          footer.style.cssText='flex-shrink:0;padding:12px 0;border-top:1px solid #191d29;display:flex;align-items:center;justify-content:center;gap:14px';
+          footer.innerHTML=
+            '<span style="position:relative;width:9px;height:9px;flex-shrink:0;display:inline-block;vertical-align:middle">'
+            +'<span style="position:absolute;top:0;left:0;right:0;bottom:0;border-radius:50%;background:#2fd39a"></span>'
+            +'<span style="position:absolute;top:0;left:0;right:0;bottom:0;border-radius:50%;border:1px solid #2fd39a;animation:dome-pulse 2s ease-out infinite;transform-origin:50% 50%"></span>'
+            +'</span>'
+            +'<span style="font:500 9.5px \'IBM Plex Mono\',monospace;letter-spacing:2px;color:#5c6376">RISK &middot; INTELLIGENCE</span>';
+          sidebar.appendChild(footer);
+        }
+      }
+
+      /* Watch the entire body so we catch React remounting both the sidebar
+         element and the header logo when the user toggles the sidebar open/closed.
+         Use requestAnimationFrame instead of a long debounce so branding appears
+         on the very next paint frame after React settles (~16ms, not 150ms+). */
+      var rafId;
+      var obs=new MutationObserver(function(muts){
+        var skip=muts.every(function(m){
+          var t=m.target;
+          return t.id===FOOTER_ID || (t.closest && t.closest('#'+FOOTER_ID));
+        });
+        if(skip) return;
+        cancelAnimationFrame(rafId);
+        rafId=requestAnimationFrame(applyBranding);
+      });
+
+      /* Also listen for sidebar toggle clicks so we start applying the moment
+         React mounts new content, without waiting for observer batching */
+      document.addEventListener('click',function(e){
+        var btn=e.target.closest('#mega-menu-toggle,#dock-menu-button,[aria-label="Main menu"]');
+        if(!btn) return;
+        var tries=0;
+        function poll(){ applyBranding(); if(++tries<12) setTimeout(poll,50); }
+        setTimeout(poll,50);
+      },true);
+
+      function init(){
+        applyBranding();
+        obs.observe(document.body,{childList:true,subtree:true});
+      }
+
+      if(document.readyState==='loading'){
+        document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,400); });
+      } else {
+        setTimeout(init,400);
+      }
+    })();
+    </script>
+    <!-- end the Dome sidebar brand injection -->
+  </body>
+</html>
